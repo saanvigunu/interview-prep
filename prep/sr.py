@@ -41,10 +41,11 @@ def save_state(state, path=None):
     os.replace(tmp, path)
 
 
-def card_for(state, question_id):
+def card_for(state, question_id, today=None):
+    """The saved card, or a brand-new one that is due `today` (default: real today)."""
     return state["cards"].get(question_id, {
         "ease": START_EASE, "interval": 0, "reps": 0, "lapses": 0,
-        "due": str(date.today()), "history": [],
+        "due": str(today or date.today()), "history": [],
     })
 
 
@@ -52,7 +53,7 @@ def due_cards(state, questions, today=None):
     today = str(today or date.today())
     due = []
     for q in questions:
-        card = card_for(state, q["id"])
+        card = card_for(state, q["id"], today)
         if card["due"] <= today:
             due.append((q, card))
     # most overdue first, then never-seen cards
